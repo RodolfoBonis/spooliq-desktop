@@ -1,0 +1,18 @@
+default_platform(:mac)
+
+platform :mac do
+  desc "Instala o certificado Developer ID no CI, a partir do repositório apple-signing"
+  lane :certificate do
+    setup_ci
+    match(
+      type: "developer_id",
+      platform: "macos",
+      app_identifier: "br.com.rodolfodebonis.spooliq",
+      team_id: "H9FJFLM3XY",
+      git_url: "git@github.com:RodolfoBonis/apple-signing.git",
+      git_branch: "match",
+      readonly: true,
+      skip_provisioning_profiles: true
+    )
+  end
+end
