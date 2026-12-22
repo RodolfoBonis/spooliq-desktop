@@ -36,7 +36,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
+          # Intel: a fila dos runners arm64 estoura o limite do GitHub. O app sai universal.
+          - os: macos-26-intel
             cmd: bash scripts/build_macos_dmg.sh
             artifact: dist/*.dmg
           - os: windows-latest
