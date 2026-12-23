@@ -10,7 +10,7 @@
 AppId={{8C1E5A3B-4F2D-4C7E-9B1A-5D3F2E6A7C90}
 AppName=SpoolIQ
 AppVersion={#AppVersion}
-AppPublisher=Loopcraft
+AppPublisher=Rodolfo De Bonis
 AppPublisherURL=https://spooliq.com
 DefaultDirName={autopf}\SpoolIQ
 DefaultGroupName=SpoolIQ

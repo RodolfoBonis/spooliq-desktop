@@ -5,7 +5,8 @@
 #
 # Assinatura opcional (sem as variáveis, o app sai com assinatura ad-hoc):
 #   MACOS_SIGN_IDENTITY  "Developer ID Application: Nome (TEAMID)" (no keychain)
-#   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD  notarização (app-specific password)
+#   APPLE_API_KEY_PATH, APPLE_API_KEY_ID, APPLE_API_ISSUER_ID  notarização
+#                        (chave .p8 da App Store Connect)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,10 +27,13 @@ trap 'rm -rf "$STAGE"' EXIT
 
 if [[ -n "${MACOS_SIGN_IDENTITY:-}" ]]; then
   # Hardened runtime + entitlements de release: exigências da notarização.
-  codesign --force --deep --options runtime --timestamp \
-    --entitlements macos/Runner/Release.entitlements \
-    --sign "$MACOS_SIGN_IDENTITY" "$APP"
-  codesign --verify --strict --verbose=2 "$APP"
+  # De dentro para fora: só o app recebe os entitlements, não os frameworks.
+  sign() { codesign --force --options runtime --timestamp --sign "$MACOS_SIGN_IDENTITY" "$@"; }
+  find "$APP/Contents/Frameworks" -mindepth 1 -maxdepth 1 \
+    \( -name '*.framework' -o -name '*.dylib' \) -print0 |
+    while IFS= read -r -d '' lib; do sign "$lib"; done
+  sign --entitlements macos/Runner/Release.entitlements "$APP"
+  codesign --verify --deep --strict --verbose=2 "$APP"
 fi
 
 mkdir -p dist
@@ -40,10 +44,11 @@ hdiutil create -volname "SpoolIQ" -srcfolder "$STAGE" -ov -format UDZO "$OUT" >/
 
 if [[ -n "${MACOS_SIGN_IDENTITY:-}" ]]; then
   codesign --force --timestamp --sign "$MACOS_SIGN_IDENTITY" "$OUT"
-  if [[ -n "${APPLE_ID:-}" && -n "${APPLE_TEAM_ID:-}" && -n "${APPLE_APP_PASSWORD:-}" ]]; then
-    xcrun notarytool submit "$OUT" --wait \
-      --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD"
+  if [[ -n "${APPLE_API_KEY_PATH:-}" ]]; then
+    xcrun notarytool submit "$OUT" --wait --timeout 30m \
+      --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID"
     xcrun stapler staple "$OUT"
+    spctl --assess --type open --context context:primary-signature --verbose=2 "$OUT"
   fi
 fi
 echo "✓ $OUT ($(du -h "$OUT" | cut -f1))"

@@ -63,4 +63,8 @@ fvm flutter build windows --release -t lib/main_production.dart
 
 O CI (`.github/workflows/ci.yml`) roda analyze/test e gera os artefatos de macOS
 e Windows. Segredos: `PUB_TOKEN` (pub privado) e `SENTRY_DSN` (opcional).
-Assinatura/notarização (macOS) e instalador MSIX (Windows) ainda não configurados.
+
+Nas tags `v*`, o CI assina e notariza o app do macOS. O certificado vem do repositório
+privado `apple-signing` (fastlane match), e os segredos ficam no ambiente `release` do GitHub:
+`MATCH_PASSWORD`, `MATCH_GIT_PRIVATE_KEY`, `APPLE_API_KEY_P8`, `APPLE_API_KEY_ID` e
+`APPLE_API_ISSUER_ID`. Nos PRs, o app sai com assinatura ad-hoc.
