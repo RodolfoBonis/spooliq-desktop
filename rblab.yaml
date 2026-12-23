@@ -1,0 +1,19 @@
+# Cadastro na plataforma RbLab. Ligações e tags aparecem em https://lab.rodolfodebonis.com.br
+version: 1
+system:
+  name: spooliq
+  title: SpoolIQ
+  description: Preço de impressões 3D.
+components:
+  - name: spooliq-desktop
+    title: SpoolIQ Desktop
+    description: App para macOS e Windows.
+    type: desktop
+    tags: [flutter, dart, bloc]
+    uses: [spooliq-api, forma]
+    accounts:
+      - Apple Developer ID Application
+      - "App Store Connect: notarizacao-ci"
+    links:
+      - title: Baixar
+        url: https://github.com/RodolfoBonis/spooliq-desktop/releases/latest
